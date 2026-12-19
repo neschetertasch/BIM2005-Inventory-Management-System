@@ -40,7 +40,7 @@ The **Inventory and Stock Management System** is a terminal-based Management Inf
 5. **Annotations:** Uses `@Override` consistently and defines runtime annotations `@NotBlank` and `@Range`, evaluated via reflection in `Validator`.
 6. **Functional Programming & Streams:** Uses lambdas, method references (`::`), `Comparator.comparing`, and `Optional`. Implements four Stream reports: `low-stock`, `category-value`, `supplier-summary`, and `most-moved`.
 7. **Concurrency & Atomic Variables:** Runs a `ScheduledExecutorService` background task for periodic auto-save (default every 60 seconds) only when data is dirty (`AtomicBoolean`), with a clean `shutdown()` / `awaitTermination()` sequence on exit. Uses `AtomicInteger` for ID generation and `AtomicLong` for tracking auto-saves.
-8. **Testing:** Includes 18 JUnit 5 tests in `InventorySystemTest` covering CRUD, business rules, failure cases, validation annotations, Stream reports, CSV export, safe persistence round-trip, and CLI parsing.
+8. **Testing:** Includes 19 JUnit 5 tests in `InventorySystemTest` covering CRUD, business rules, failure cases, validation annotations, ID consistency on failed validation, Stream reports, CSV export, safe persistence round-trip, and CLI parsing.
 
 ---
 

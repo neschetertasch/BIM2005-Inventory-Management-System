@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * Exit codes:
  *   0 - success
+ *   1 - runtime / I/O error
  *   2 - invalid CLI arguments or usage
  */
 public class Main {
@@ -68,7 +69,7 @@ public class Main {
             inventoryService.loadAll();
         } catch (RuntimeException e) {
             System.err.println("Failed to load data from " + dataDir + ": " + e.getMessage());
-            return 2;
+            return 1;
         }
 
         // Background auto-save task using ScheduledExecutorService

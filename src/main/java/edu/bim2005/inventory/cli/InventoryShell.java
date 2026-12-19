@@ -288,7 +288,7 @@ public class InventoryShell {
                             "ID", "NAME", "SKU", "CATEGORY", "QTY", "MIN", "DEFICIT");
                     for (LowStockRow r : rows) {
                         out.printf("%-4d %-22s %-12s %-14s %5d %5d %7d%n",
-                                r.productId(), r.name(), r.sku(), r.category(),
+                                r.productId(), truncate(r.name(), 22), truncate(r.sku(), 12), truncate(r.category(), 14),
                                 r.quantity(), r.minStockLevel(), r.deficit());
                     }
                 }
@@ -305,7 +305,7 @@ public class InventoryShell {
                     out.printf("%-18s %8s %8s %14s%n", "CATEGORY", "PRODUCTS", "UNITS", "TOTAL VALUE");
                     for (CategoryValueRow r : rows) {
                         out.printf(Locale.ROOT, "%-18s %8d %8d %14.2f%n",
-                                r.category(), r.productCount(), r.totalUnits(), r.totalValue());
+                                truncate(r.category(), 18), r.productCount(), r.totalUnits(), r.totalValue());
                     }
                 }
                 if (flags.containsKey("export")) {
@@ -321,7 +321,7 @@ public class InventoryShell {
                     out.printf("%-4s %-24s %-14s %8s %8s%n", "ID", "SUPPLIER", "CITY", "PRODUCTS", "UNITS");
                     for (SupplierSummaryRow r : rows) {
                         out.printf("%-4d %-24s %-14s %8d %8d%n",
-                                r.supplierId(), r.supplierName(), r.city(), r.productCount(), r.totalUnits());
+                                r.supplierId(), truncate(r.supplierName(), 24), truncate(r.city(), 14), r.productCount(), r.totalUnits());
                     }
                 }
             }
@@ -333,7 +333,7 @@ public class InventoryShell {
                     out.printf("%-4s %-24s %10s %12s%n", "ID", "PRODUCT", "MOVEMENTS", "TOTAL UNITS");
                     for (MostMovedRow r : rows) {
                         out.printf("%-4d %-24s %10d %12d%n",
-                                r.productId(), r.productName(), r.movementCount(), r.totalMovedUnits());
+                                r.productId(), truncate(r.productName(), 24), r.movementCount(), r.totalMovedUnits());
                     }
                 }
             }
@@ -350,7 +350,7 @@ public class InventoryShell {
         out.printf("%-4s %-22s %-26s %-15s %-14s%n", "ID", "NAME", "EMAIL", "PHONE", "CITY");
         for (Supplier s : suppliers) {
             out.printf("%-4d %-22s %-26s %-15s %-14s%n",
-                    s.id(), s.name(), s.contactEmail(), s.phone(), s.city());
+                    s.id(), truncate(s.name(), 22), truncate(s.contactEmail(), 26), truncate(s.phone(), 15), truncate(s.city(), 14));
         }
     }
 
@@ -363,7 +363,7 @@ public class InventoryShell {
                 "ID", "NAME", "SKU", "CATEGORY", "PRICE", "QTY", "MIN", "SUP");
         for (Product p : products) {
             out.printf(Locale.ROOT, "%-4d %-22s %-12s %-14s %10.2f %5d %5d %5d%n",
-                    p.id(), p.name(), p.sku(), p.category(),
+                    p.id(), truncate(p.name(), 22), truncate(p.sku(), 12), truncate(p.category(), 14),
                     p.price(), p.quantity(), p.minStockLevel(), p.supplierId());
         }
     }
@@ -442,5 +442,15 @@ public class InventoryShell {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Option --" + key + " must be a number (got '" + raw + "').");
         }
+    }
+
+    private static String truncate(String value, int maxLength) {
+        if (value == null) {
+            return "";
+        }
+        if (value.length() <= maxLength) {
+            return value;
+        }
+        return value.substring(0, Math.max(0, maxLength - 3)) + "...";
     }
 }

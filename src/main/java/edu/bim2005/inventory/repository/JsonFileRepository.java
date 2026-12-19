@@ -99,17 +99,26 @@ public class JsonFileRepository<T> implements Repository<T, Integer> {
                         ".tmp"
                 );
 
-                List<T> snapshot = findAll();
-                try (BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8)) {
-                    objectMapper.writeValue(writer, snapshot);
-                }
-
                 try {
-                    Files.move(tempFile, filePath,
-                            StandardCopyOption.ATOMIC_MOVE,
-                            StandardCopyOption.REPLACE_EXISTING);
-                } catch (AtomicMoveNotSupportedException e) {
-                    Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
+                    List<T> snapshot = findAll();
+                    try (BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8)) {
+                        objectMapper.writeValue(writer, snapshot);
+                    }
+
+                    try {
+                        Files.move(tempFile, filePath,
+                                StandardCopyOption.ATOMIC_MOVE,
+                                StandardCopyOption.REPLACE_EXISTING);
+                    } catch (AtomicMoveNotSupportedException e) {
+                        Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
+                    }
+                } catch (IOException | RuntimeException e) {
+                    try {
+                        Files.deleteIfExists(tempFile);
+                    } catch (IOException ignored) {
+                        // Best-effort cleanup of temp file
+                    }
+                    throw e;
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException("Failed to save data to " + filePath, e);

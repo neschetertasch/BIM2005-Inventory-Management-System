@@ -113,9 +113,10 @@ public class InventoryService {
 
     public Supplier addSupplier(String name, String contactEmail, String phone, String city) {
         synchronized (stateLock) {
+            Supplier candidate = new Supplier(1, trim(name), trim(contactEmail), trim(phone), trim(city));
+            Validator.validate(candidate);
             int id = supplierIds.nextId();
-            Supplier supplier = new Supplier(id, trim(name), trim(contactEmail), trim(phone), trim(city));
-            Validator.validate(supplier);
+            Supplier supplier = new Supplier(id, candidate.name(), candidate.contactEmail(), candidate.phone(), candidate.city());
             supplierRepository.save(supplier);
             dirty.set(true);
             return supplier;
@@ -187,9 +188,8 @@ public class InventoryService {
                 throw new InventoryException("A product with SKU '" + sku + "' already exists.");
             }
 
-            int id = productIds.nextId();
-            Product product = new Product(
-                    id,
+            Product candidate = new Product(
+                    1,
                     trim(name),
                     trim(sku),
                     trim(category),
@@ -198,7 +198,19 @@ public class InventoryService {
                     minStockLevel,
                     supplierId
             );
-            Validator.validate(product);
+            Validator.validate(candidate);
+
+            int id = productIds.nextId();
+            Product product = new Product(
+                    id,
+                    candidate.name(),
+                    candidate.sku(),
+                    candidate.category(),
+                    candidate.price(),
+                    candidate.quantity(),
+                    candidate.minStockLevel(),
+                    candidate.supplierId()
+            );
 
             productRepository.save(product);
             registeredSkus.add(normalizedSku);
@@ -325,11 +337,13 @@ public class InventoryService {
             Product updatedProduct = product.withQuantity(newQuantity);
             Validator.validate(updatedProduct);
 
-            int movementId = movementIds.nextId();
             String timestamp = LocalDateTime.now().withNano(0).toString();
             String cleanNote = (note == null || note.isBlank()) ? "-" : note.trim();
+            StockMovement candidate = new StockMovement(1, productId, type, quantity, timestamp, cleanNote);
+            Validator.validate(candidate);
+
+            int movementId = movementIds.nextId();
             StockMovement movement = new StockMovement(movementId, productId, type, quantity, timestamp, cleanNote);
-            Validator.validate(movement);
 
             productRepository.save(updatedProduct);
             movementRepository.save(movement);

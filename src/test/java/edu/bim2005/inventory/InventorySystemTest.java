@@ -291,4 +291,17 @@ class InventorySystemTest {
         assertThrows(IllegalArgumentException.class,
                 () -> CommandParser.tokenize("product add --name \"unclosed"));
     }
+
+    @Test
+    void testFailedValidationDoesNotConsumeId() {
+        assertThrows(ValidationException.class,
+                () -> service.addSupplier("   ", "a@b.com", "111", "Istanbul"));
+        Supplier firstValid = service.addSupplier("Valid Co", "a@b.com", "111", "Istanbul");
+        assertEquals(1, firstValid.id());
+
+        assertThrows(ValidationException.class,
+                () -> service.addProduct("   ", "SKU-1", "Cat", 10.0, 5, 2, firstValid.id()));
+        Product firstProduct = service.addProduct("Mouse", "SKU-1", "Cat", 10.0, 5, 2, firstValid.id());
+        assertEquals(1, firstProduct.id());
+    }
 }
